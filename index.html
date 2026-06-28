@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nafas Companion — AI Backend Prototype</title>
+  <style>
+    :root{
+      --bg:#f8f0e6; --paper:#fffaf3; --ink:#26221f; --muted:#6e6257; --line:#dfccbb;
+      --accent:#7b3d2d; --accent2:#66795f; --soft:#f1dfd0; --cream:#fffdf8; --ok:#557a55; --warn:#9c6b32;
+      --shadow:0 24px 70px rgba(38,34,31,.13);
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,#fbf5ed,#f6eadc);color:var(--ink);line-height:1.55}
+    button,input,select,textarea{font:inherit}
+    .app{max-width:1260px;margin:0 auto;padding:22px 18px 80px}
+    header{background:radial-gradient(circle at 10% 0,rgba(123,61,45,.17),transparent 35%),radial-gradient(circle at 90% 15%,rgba(102,121,95,.18),transparent 30%),var(--paper);border:1px solid var(--line);border-radius:30px;padding:46px;box-shadow:var(--shadow)}
+    .eyebrow{text-transform:uppercase;letter-spacing:.18em;color:var(--accent);font-weight:800;font-size:12px;margin-bottom:14px}
+    h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.035em} h1{font-size:clamp(42px,6vw,82px);max-width:980px} h2{font-size:clamp(28px,4vw,50px);margin-bottom:16px} h3{font-size:clamp(20px,2.3vw,30px);margin-bottom:10px;color:var(--accent)}
+    p{color:var(--muted);margin:0 0 14px}.lead{font-size:clamp(18px,2vw,26px);max-width:850px;margin-top:22px;color:#66584c}.small{font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pill{border:1px solid var(--line);background:rgba(255,255,255,.55);padding:9px 12px;border-radius:999px;color:var(--muted);font-size:14px}
+    nav{position:sticky;top:0;z-index:12;display:flex;gap:8px;flex-wrap:wrap;margin:18px 0;padding:10px;border:1px solid var(--line);border-radius:18px;background:rgba(248,240,230,.88);backdrop-filter:blur(12px)} nav a{padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:var(--cream);color:var(--muted);text-decoration:none;font-size:13px} nav a:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+    section{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:34px;margin:18px 0;box-shadow:0 12px 36px rgba(38,34,31,.06)}
+    .grid{display:grid;gap:16px}.two{grid-template-columns:1.05fr .95fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .card{background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:20px}.card.alt{background:#fff2e7}.metric{font-size:38px;font-weight:850;letter-spacing:-.055em;color:var(--accent);line-height:1}.label{text-transform:uppercase;letter-spacing:.12em;color:var(--accent2);font-size:12px;font-weight:800;margin-bottom:8px}.divider{height:1px;background:var(--line);margin:20px 0}
+    label{display:block;font-weight:720;color:#3a332e;margin:14px 0 7px} input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 13px;color:var(--ink);outline:none} textarea{min-height:92px;resize:vertical} input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(123,61,45,.12)}
+    .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}.check{display:flex;gap:8px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:14px;background:#fff}.check input{width:auto;margin-top:5px}.check span{color:var(--muted);font-size:14px}
+    .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.btn{border:0;border-radius:999px;background:var(--accent);color:#fff;padding:12px 16px;font-weight:800;cursor:pointer}.btn.secondary{background:var(--accent2)}.btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(123,61,45,.35)}.btn:disabled{opacity:.5;cursor:not-allowed}
+    .status{border-radius:16px;padding:14px 16px;margin-top:14px;background:#f6e6d9;color:#654c40;border:1px solid #e2c7b5}.status.ok{background:#e8f0e4;color:#40593d;border-color:#cbdac5}.status.warn{background:#fff0d9;color:#6c4c21;border-color:#e7c894}.status.err{background:#fde4df;color:#7b2d28;border-color:#e5b5ad}
+    .hidden{display:none!important}.loader{display:inline-block;width:18px;height:18px;border:3px solid rgba(123,61,45,.22);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:middle;margin-right:7px}@keyframes spin{to{transform:rotate(360deg)}}
+    .plan-summary{display:grid;grid-template-columns:1fr 1fr;gap:16px}.course{display:grid;gap:12px}.lesson{border:1px solid var(--line);border-radius:18px;background:#fff;padding:16px}.lesson strong{color:var(--accent)}.modalities{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.tag{font-size:12px;background:var(--soft);color:#61453b;border-radius:999px;padding:5px 8px}
+    .session-layout{display:grid;grid-template-columns:340px 1fr;gap:16px}.steps{display:grid;gap:9px}.step{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer}.step.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(123,61,45,.08);background:#fff8f2}.step.done{border-color:#b8cfb3}.dot{min-width:28px;height:28px;display:grid;place-items:center;background:var(--soft);border-radius:50%;font-weight:900;color:var(--accent)}
+    .chat{display:grid;gap:12px}.bubble{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff}.bubble.ai{background:#fff8f2}.bubble.student{background:#eef4eb}.bubble strong{color:var(--accent)}.guide-block{display:grid;gap:10px;margin-top:10px}.mini{border-left:4px solid var(--accent2);padding:10px 12px;background:#fff;border-radius:12px;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:12px}th,td{padding:12px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft);color:var(--accent);text-transform:uppercase;letter-spacing:.08em;font-size:12px}tr:last-child td{border-bottom:0}
+    pre{white-space:pre-wrap;background:#211d1a;color:#fff8ee;border-radius:16px;padding:18px;overflow:auto}.footer{color:var(--muted);text-align:center;margin:30px 0 0;font-size:13px}
+    @media(max-width:950px){.two,.three,.four,.plan-summary,.session-layout{grid-template-columns:1fr}.checks{grid-template-columns:1fr}header,section{padding:24px;border-radius:22px}nav{position:relative}.app{padding:12px 10px 50px}}
+    @media print{nav,.btns,.no-print{display:none!important}body{background:white}.app{max-width:none;padding:0}header,section{box-shadow:none;border-radius:0;margin:0;page-break-inside:avoid}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header id="top">
+    <div class="eyebrow">Nafas Companion Prototype · Real AI backend version</div>
+    <h1>AI-guided intake, evaluation, and first-session accompaniment.</h1>
+    <p class="lead">This prototype tests whether students are ready to be assessed by an AI guide, receive a personalized 8-class path, and be accompanied through Session 1 with education, feedback, support, and progress capture.</p>
+    <div class="row">
+      <span class="pill">No retreats</span><span class="pill">No full video library</span><span class="pill">No chakra-only course</span><span class="pill">8-class personalized manual</span><span class="pill">Session 1 guided live</span>
+    </div>
+  </header>
+  <nav class="no-print">
+    <a href="#setup">Backend Setup</a><a href="#intake">Student Intake</a><a href="#plan">AI Evaluation</a><a href="#session">Guided Session 1</a><a href="#feedback">Feedback</a><a href="#data">Data Export</a>
+  </nav>
+
+  <section id="setup">
+    <div class="eyebrow">Developer notes</div>
+    <h2>Connects to a real AI backend after deploy.</h2>
+    <p class="section-intro">The frontend calls a Vercel Serverless Function at <strong>/api/companion</strong>. Your API key stays server-side as <strong>OPENAI_API_KEY</strong>. This page also includes a local fallback so you can preview the flow before deploy.</p>
+    <div class="grid three">
+      <div class="card"><div class="label">AI endpoint</div><p><strong>Vercel Function</strong><br/>/api/companion.js</p></div>
+      <div class="card"><div class="label">Modes</div><p>generate_plan · coach_step · review_feedback</p></div>
+      <div class="card"><div class="label">Safety</div><p>Not diagnosis, therapy, crisis response, or medical advice. It is an educational wellness guide.</p></div>
+    </div>
+    <div class="status warn"><strong>Prototype consent language:</strong> Students should know their answers are being used to test the Nafas Companion concept. Do not collect sensitive medical details in this trial.</div>
+  </section>
+
+  <section id="intake">
+    <div class="eyebrow">Step 1</div>
+    <h2>Student intake.</h2>
+    <p>Use this with 5–10 existing students. The goal is to test trust, clarity, perceived relevance, and willingness to receive AI-guided recommendations.</p>
+    <div class="grid two">
+      <div class="card">
+        <label>Name or nickname</label><input id="name" placeholder="e.g. Sara" />
+        <label>What are you coming to Nafas for?</label><textarea id="intention" placeholder="What feels unresolved, stuck, unclear, heavy, disconnected, or ready to shift?"></textarea>
+        <label>Main current need</label><select id="need"><option>Grounding and nervous system steadiness</option><option>Emotional clarity and release</option><option>Energy, vitality, and confidence</option><option>Rest, softness, and receiving</option><option>Voice, boundaries, and expression</option><option>Meaning, ritual, and spiritual reconnection</option><option>Embodiment after stress or transition</option></select>
+        <label>Current energy level</label><select id="energy"><option>Low / depleted</option><option>Scattered / inconsistent</option><option>Stable but flat</option><option>High but tense</option><option>Balanced and curious</option></select>
+        <label>Nervous system pattern you recognize most</label><select id="nervous"><option>Overthinking / mental loops</option><option>Freeze / numbness / avoidance</option><option>Urgency / tension / hyper-alertness</option><option>Emotional waves</option><option>People-pleasing / loss of boundaries</option><option>Disconnection from body</option><option>I am not sure yet</option></select>
+        <label>Movement comfort today</label><select id="movement"><option>Gentle only</option><option>Moderate movement is okay</option><option>I want stronger movement</option><option>Mostly seated / restorative</option></select>
+      </div>
+      <div class="card">
+        <label>Preferred learning style</label><select id="learning"><option>Experiential first, theory after</option><option>Theory first, then practice</option><option>Journaling and reflection</option><option>Movement and body-based learning</option><option>Ritual, symbol, and story</option><option>Mixed approach</option></select>
+        <label>How do you feel about being guided by an AI companion?</label><select id="aiReadiness"><option>Curious and open</option><option>Open but cautious</option><option>Unsure / I need reassurance</option><option>Skeptical but willing to test</option></select>
+        <label>What would make AI guidance feel safe or useful?</label><textarea id="aiSafety" placeholder="e.g. clear boundaries, human review, no diagnosis, privacy, choice, gentle language..."></textarea>
+        <label>Any practice boundaries or preferences?</label><textarea id="boundaries" placeholder="e.g. no intense breathwork, avoid kneeling, prefer no chanting, need short practices..."></textarea>
+        <label>What modalities are you already drawn to?</label>
+        <div class="checks" id="modalities">
+          <label class="check"><input type="checkbox" value="Somatic practice"/><span>Somatic practice</span></label>
+          <label class="check"><input type="checkbox" value="Breathwork"/><span>Breathwork</span></label>
+          <label class="check"><input type="checkbox" value="Yoga / movement"/><span>Yoga / movement</span></label>
+          <label class="check"><input type="checkbox" value="Journaling"/><span>Journaling</span></label>
+          <label class="check"><input type="checkbox" value="Meditation"/><span>Meditation</span></label>
+          <label class="check"><input type="checkbox" value="Ritual"/><span>Ritual</span></label>
+          <label class="check"><input type="checkbox" value="Chakra framework"/><span>Chakra framework</span></label>
+          <label class="check"><input type="checkbox" value="Herbal / sensory support"/><span>Herbal / sensory support</span></label>
+        </div>
+        <label class="check" style="margin-top:14px"><input id="consent" type="checkbox"/><span>I understand this is a prototype for educational wellness guidance, not therapy, diagnosis, crisis support, or medical advice.</span></label>
+        <div class="btns"><button class="btn" id="generateBtn" onclick="generatePlan()">Generate AI evaluation + 8-class course</button><button class="btn ghost" onclick="fillSample()">Fill sample student</button></div>
+        <div id="intakeStatus"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plan">
+    <div class="eyebrow">Step 2</div>
+    <h2>AI evaluation + personalized 8-class course.</h2>
+    <div id="planEmpty" class="status">Complete the intake to generate a personalized evaluation and course.</div>
+    <div id="planOutput" class="hidden"></div>
+  </section>
+
+  <section id="session">
+    <div class="eyebrow">Step 3</div>
+    <h2>Guided Session 1 accompaniment.</h2>
+    <p>The agent walks the student through each part of Session 1. It gives the next instruction, explains why, offers modifications, asks for a check-in, and records progress.</p>
+    <div id="sessionEmpty" class="status">Generate a course first, then start Session 1.</div>
+    <div id="sessionUI" class="session-layout hidden">
+      <aside class="card">
+        <h3>Session 1 Steps</h3>
+        <div id="stepList" class="steps"></div>
+        <div class="divider"></div>
+        <label>Student check-in for this step</label>
+        <textarea id="stepInput" placeholder="What do you notice in your body, mood, breath, resistance, curiosity, or questions?"></textarea>
+        <div class="btns"><button class="btn" onclick="coachCurrentStep()">Ask Companion to guide this step</button><button class="btn secondary" onclick="markStepDone()">Mark step done</button></div>
+      </aside>
+      <main class="chat" id="chatLog"></main>
+    </div>
+  </section>
+
+  <section id="feedback">
+    <div class="eyebrow">Step 4</div>
+    <h2>Student feedback + proof capture.</h2>
+    <div class="grid two">
+      <div class="card">
+        <label>Did the AI evaluation feel accurate?</label><select id="fAccuracy"><option>Very accurate</option><option>Somewhat accurate</option><option>Mixed</option><option>Not accurate</option></select>
+        <label>Did you feel comfortable being guided by AI?</label><select id="fTrust"><option>Yes, comfortable</option><option>Mostly, with boundaries</option><option>Unsure</option><option>No</option></select>
+        <label>Would you take the full 8-class course?</label><select id="fCourse"><option>Yes</option><option>Maybe</option><option>No</option></select>
+        <label>What felt most useful?</label><textarea id="fUseful"></textarea>
+        <label>What felt confusing, unsafe, too generic, or too much?</label><textarea id="fConfusing"></textarea>
+        <label>What would you pay for this course?</label><input id="fPay" placeholder="e.g. 80 JOD, 120 USD, monthly membership, not sure" />
+        <div class="btns"><button class="btn" onclick="reviewFeedback()">Ask AI to review feedback</button></div>
+      </div>
+      <div class="card">
+        <h3>AI feedback review</h3>
+        <div id="feedbackReview" class="status">Submit feedback to generate test insights.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="eyebrow">Proof dashboard</div>
+    <h2>Export what your brother needs to see.</h2>
+    <div class="grid four">
+      <div class="card"><div class="metric" id="mTrust">—</div><p>AI trust response</p></div>
+      <div class="card"><div class="metric" id="mCourse">—</div><p>Full-course willingness</p></div>
+      <div class="card"><div class="metric" id="mSteps">0/7</div><p>Session 1 steps completed</p></div>
+      <div class="card"><div class="metric" id="mPay">—</div><p>Payment signal</p></div>
+    </div>
+    <div class="btns"><button class="btn" onclick="downloadManual()">Download personalized manual</button><button class="btn secondary" onclick="downloadJSON()">Export trial data JSON</button><button class="btn ghost" onclick="window.print()">Print / Save PDF</button></div>
+    <div class="divider"></div>
+    <pre id="debug">No data yet.</pre>
+  </section>
+  <div class="footer">Nafas Companion · Prototype for student trial and developer handoff</div>
+</div>
+
+<script>
+const API_ENDPOINT = '/api/companion';
+let state = { intake:null, plan:null, currentStep:0, completedSteps:[], sessionLog:[], feedback:null, feedbackReview:null };
+const steps = [
+  {name:'Arrival + Consent', focus:'orienting, boundaries, choice'},
+  {name:'Grounding Breath', focus:'simple regulation and breath awareness'},
+  {name:'Somatic Mapping', focus:'body sensation, tension, emotion, and resource'},
+  {name:'Movement Practice', focus:'personalized one-hour movement pathway'},
+  {name:'Teaching Moment', focus:'why these modalities were chosen'},
+  {name:'Journaling + Integration', focus:'meaning-making and self-inquiry'},
+  {name:'Closing Ritual + Home Practice', focus:'next steps and gentle accountability'}
+];
+function val(id){return document.getElementById(id).value.trim();}
+function checkedModalities(){return [...document.querySelectorAll('#modalities input:checked')].map(x=>x.value)}
+function setStatus(id, html, cls='status'){document.getElementById(id).innerHTML = `<div class="${cls}">${html}</div>`}
+function setLoading(id, text){document.getElementById(id).innerHTML = `<div class="status"><span class="loader"></span>${text}</div>`}
+function collectIntake(){return {name:val('name'),intention:val('intention'),need:val('need'),energy:val('energy'),nervous:val('nervous'),movement:val('movement'),learning:val('learning'),aiReadiness:val('aiReadiness'),aiSafety:val('aiSafety'),boundaries:val('boundaries'),preferredModalities:checkedModalities(),consent:document.getElementById('consent').checked,timestamp:new Date().toISOString()}}
+async function callAI(mode, payload){
+  try{
+    const res = await fetch(API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,payload})});
+    if(!res.ok){throw new Error(await res.text())}
+    return await res.json();
+  }catch(err){
+    console.warn('Backend unavailable; using local fallback.', err);
+    return localFallback(mode,payload,err.message);
+  }
+}
+function fillSample(){
+  document.getElementById('name').value='Sample Student';
+  document.getElementById('intention').value='I feel scattered and disconnected from my body. I want grounding, emotional clarity, and a rhythm I can continue at home.';
+  document.getElementById('need').value='Grounding and nervous system steadiness';
+  document.getElementById('energy').value='Scattered / inconsistent';
+  document.getElementById('nervous').value='Overthinking / mental loops';
+  document.getElementById('movement').value='Gentle only';
+  document.getElementById('learning').value='Experiential first, theory after';
+  document.getElementById('aiReadiness').value='Open but cautious';
+  document.getElementById('aiSafety').value='I need clear boundaries, privacy, and reassurance that the AI is not diagnosing me.';
+  document.getElementById('boundaries').value='No intense breathwork. I prefer gentle movement and clear explanations.';
+  [...document.querySelectorAll('#modalities input')].forEach(x=>{x.checked=['Somatic practice','Breathwork','Yoga / movement','Journaling'].includes(x.value)});
+  document.getElementById('consent').checked=true;
+}
+async function generatePlan(){
+  const intake = collectIntake();
+  if(!intake.name || !intake.intention || !intake.consent){setStatus('intakeStatus','Please add name/nickname, intention, and consent before testing.','status err');return}
+  state.intake = intake; setLoading('intakeStatus','Calling Nafas Companion backend to evaluate intake and build course...');
+  const data = await callAI('generate_plan',{intake});
+  state.plan = data; state.currentStep=0; state.completedSteps=[]; state.sessionLog=[];
+  renderPlan(); initSession(); updateDebug(); setStatus('intakeStatus','Plan generated. Review the AI evaluation and start Session 1.','status ok');
+  location.hash='#plan';
+}
+function renderPlan(){
+  const p=state.plan; document.getElementById('planEmpty').classList.add('hidden'); document.getElementById('planOutput').classList.remove('hidden');
+  const evalCards = `<div class="plan-summary"><div class="card"><h3>Companion evaluation</h3><p><strong>Primary need:</strong> ${esc(p.primary_need||'—')}</p><p><strong>Readiness:</strong> ${esc(p.ai_readiness_summary||'—')}</p><p><strong>Support style:</strong> ${esc(p.support_style||'—')}</p></div><div class="card"><h3>Why this mix?</h3><p>${esc(p.modality_rationale||'—')}</p><div class="modalities">${(p.selected_modalities||[]).map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div></div></div>`;
+  const course = `<div class="divider"></div><h3>8-class personalized course</h3><div class="course">${(p.course||[]).map((c,i)=>`<div class="lesson"><strong>Class ${i+1}: ${esc(c.title||'Untitled')}</strong><p>${esc(c.intention||'')}</p><div class="modalities">${(c.modalities||[]).map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div><p class="small"><strong>Recommended video route:</strong> ${esc(c.video_route||'Suggested library clip to be assigned.')}</p><p class="small"><strong>Facilitators / readings:</strong> ${esc(c.supporting_resources||'To be assigned.')}</p></div>`).join('')}</div>`;
+  const sessionOne = `<div class="divider"></div><h3>Session 1 detailed path</h3><p>${esc(p.session_one_overview||'Session 1 begins with safety, body orientation, and a first regulated experience of the personalized method.')}</p>`;
+  document.getElementById('planOutput').innerHTML = evalCards + course + sessionOne + `<div class="btns"><button class="btn" onclick="location.hash='#session'">Start guided Session 1</button><button class="btn ghost" onclick="downloadManual()">Download manual</button></div>`;
+}
+function initSession(){
+  document.getElementById('sessionEmpty').classList.add('hidden'); document.getElementById('sessionUI').classList.remove('hidden'); renderSteps();
+  addChat('ai', 'Welcome. Session 1 is ready. We will move slowly: orient, breathe, map the body, practice, learn why, integrate, and close. You can pause at any point.');
+}
+function renderSteps(){
+  document.getElementById('stepList').innerHTML = steps.map((s,i)=>`<div class="step ${i===state.currentStep?'active':''} ${state.completedSteps.includes(i)?'done':''}" onclick="state.currentStep=${i}; renderSteps();"><div class="dot">${i+1}</div><div><strong>${esc(s.name)}</strong><p class="small">${esc(s.focus)}</p></div></div>`).join('');
+  document.getElementById('mSteps').textContent = `${state.completedSteps.length}/7`;
+}
+function addChat(who, html){
+  state.sessionLog.push({who, html, at:new Date().toISOString(), step:state.currentStep});
+  const log=document.getElementById('chatLog');
+  log.innerHTML += `<div class="bubble ${who==='ai'?'ai':'student'}"><strong>${who==='ai'?'Nafas Companion':'Student'}</strong><div>${html}</div></div>`;
+  log.scrollIntoView({behavior:'smooth',block:'end'}); updateDebug();
+}
+async function coachCurrentStep(){
+  if(!state.plan){return}
+  const input=val('stepInput') || 'Student is ready for this step and wants gentle guidance.';
+  addChat('student', esc(input)); document.getElementById('stepInput').value='';
+  addChat('ai','<span class="loader"></span>Thinking with the student intake, course plan, and current step...');
+  const data = await callAI('coach_step',{intake:state.intake,plan:state.plan,current_step:steps[state.currentStep],current_step_index:state.currentStep+1,student_input:input,session_log:state.sessionLog.slice(-6)});
+  document.querySelector('#chatLog .bubble.ai:last-child').remove();
+  const html = `<p>${esc(data.companion_message||'')}</p><div class="guide-block"><div class="mini"><strong>Practice:</strong> ${esc(data.practice_instruction||'')}</div><div class="mini"><strong>Education:</strong> ${esc(data.education_note||'')}</div><div class="mini"><strong>Modification:</strong> ${esc(data.modification_options||'')}</div><div class="mini"><strong>Check-in:</strong> ${esc(data.check_in_question||'')}</div></div>`;
+  addChat('ai', html);
+}
+function markStepDone(){
+  if(!state.completedSteps.includes(state.currentStep)) state.completedSteps.push(state.currentStep);
+  if(state.currentStep < steps.length-1) state.currentStep++;
+  renderSteps(); updateDebug();
+}
+async function reviewFeedback(){
+  state.feedback={accuracy:val('fAccuracy'),trust:val('fTrust'),course:val('fCourse'),useful:val('fUseful'),confusing:val('fConfusing'),pay:val('fPay'),timestamp:new Date().toISOString()};
+  document.getElementById('mTrust').textContent = state.feedback.trust.includes('Yes')?'Yes':state.feedback.trust.includes('Mostly')?'Mostly':state.feedback.trust.includes('Unsure')?'Unsure':'No';
+  document.getElementById('mCourse').textContent = state.feedback.course;
+  document.getElementById('mPay').textContent = state.feedback.pay || '—';
+  document.getElementById('feedbackReview').innerHTML='<span class="loader"></span>Reviewing feedback...';
+  const data=await callAI('review_feedback',{intake:state.intake,plan:state.plan,feedback:state.feedback,session_log:state.sessionLog});
+  state.feedbackReview=data;
+  document.getElementById('feedbackReview').className='status ok';
+  document.getElementById('feedbackReview').innerHTML=`<strong>Insight summary:</strong><br>${esc(data.insight_summary||'')}<br><br><strong>Improve next:</strong><br>${esc(data.next_iteration||'')}`;
+  updateDebug();
+}
+function downloadManual(){
+  const p=state.plan; if(!p){alert('Generate a plan first.');return}
+  let md = `# Nafas Personalized 8-Class Manual\n\nStudent: ${state.intake.name}\n\n## Companion Evaluation\n${p.primary_need}\n\n${p.modality_rationale}\n\n## 8-Class Course\n`;
+  (p.course||[]).forEach((c,i)=>{md += `\n### Class ${i+1}: ${c.title}\nIntention: ${c.intention}\nModalities: ${(c.modalities||[]).join(', ')}\nOne-hour practice: ${c.one_hour_practice||''}\nBenefit/outcome: ${c.benefit_outcome||''}\nVideo route: ${c.video_route||''}\nSupport resources: ${c.supporting_resources||''}\nHome manual: ${c.follow_up_manual||''}\n`;});
+  md += `\n## Session Log\n` + state.sessionLog.map(x=>`- [${x.who}] ${strip(x.html)}`).join('\n');
+  download('nafas-personalized-manual.md', md, 'text/markdown');
+}
+function downloadJSON(){download('nafas-trial-data.json', JSON.stringify(state,null,2),'application/json')}
+function download(name, content, type){const b=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function updateDebug(){document.getElementById('debug').textContent=JSON.stringify(state,null,2)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function strip(html){return String(html||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
+function localFallback(mode,payload,err){
+  if(mode==='generate_plan') return fallbackPlan(payload.intake, err);
+  if(mode==='coach_step') return {companion_message:'Backend fallback: I will guide this step gently. Start by noticing the room around you, then your breath, then one sensation in the body. You remain in choice.',practice_instruction:`For ${payload.current_step.name}: take 3 minutes to arrive, 5 minutes to practice gently, and 2 minutes to journal what shifted.`,education_note:'This step builds trust through small, observable signals rather than forcing a deep breakthrough.',modification_options:'Make it smaller, slower, seated, eyes open, or skip any cue that does not feel right.',check_in_question:'What changed by even 5% in your breath, body, or attention?',safety_note:'Pause if anything feels too much. Choose support and grounding over intensity.'};
+  return {insight_summary:'Fallback review: the key proof is whether the student trusted the AI evaluation, saw value in the course, and would pay or continue.',next_iteration:'Ask what language felt accurate, what felt generic, and what would make human review necessary.'}
+}
+function fallbackPlan(intake, err){
+  const selected = ['Somatic mapping','Grounding breath','Gentle yoga','Journaling','Ritual and sensory support','Nervous system education','Chakra framework as optional lens','Contemplative reading'];
+  const course = [
+    ['Grounding the body','Safety, arrival, body orientation, and trust in the process.'],
+    ['Breath as anchor','Simple breath awareness and nervous system steadiness.'],
+    ['Mapping emotion in the body','Somatic awareness, sensation language, and self-inquiry.'],
+    ['Movement as regulation','Gentle practice shaped by the student’s energy and boundaries.'],
+    ['Voice and choice','Boundaries, expression, and relational awareness.'],
+    ['Ritual and meaning','Personal ritual, symbolism, herbs/sensory anchors, and reflection.'],
+    ['Integration and repetition','Daily practices, habit design, and embodiment.'],
+    ['Personal Toolbook','Review, refine, and create the next 30-day practice map.']
+  ].map((x,i)=>({title:x[0],intention:x[1],modalities:selected.slice(i%3, i%3+4),one_hour_practice:'10 min arrival, 15 min breath/somatic work, 25 min movement or meditation, 10 min journaling/integration.',benefit_outcome:'A clear, embodied next step and a practice the student can repeat safely.',video_route:`Library route: ${x[0]} — assign 8–15 minute clip from relevant facilitator.`,supporting_resources:'Facilitator notes, short reading, and research summary to be selected from knowledge base.',follow_up_manual:'Practice 10–20 minutes, journal 3 prompts, track energy/body/mood, and note what helped.'}));
+  return {primary_need:`${intake.name||'Student'} appears to need ${intake.need||'grounding'} with a ${intake.learning||'mixed'} learning style.`,ai_readiness_summary:`AI readiness: ${intake.aiReadiness||'not stated'}. Needs: ${intake.aiSafety||'clear boundaries and choice.'}`,support_style:'Gentle, choice-based, educational, and non-diagnostic.',selected_modalities:selected,modality_rationale:'This mix combines body-based regulation, reflection, movement, ritual, and meaning-making. The chakra system is included only as one optional map, not as the whole course.',course,session_one_overview:'Session 1 focuses on consent, grounding, body mapping, and a first gentle practice so the student experiences the method before committing to the full course.',_fallback_notice:`Real backend not reached: ${err||'unknown error'}`}
+}
+updateDebug();
+</script>
+</body>
+</html>
